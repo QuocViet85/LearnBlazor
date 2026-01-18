@@ -1,0 +1,36 @@
+﻿@if (ShowConfirmation)
+{
+    <div class="mypopup">
+        <div>
+            <button type="button" class="btn btn-primary" @onclick="() => OnConfirmationChange(true)">Confirm</button>
+            <button type="button" class="btn btn-secondary" @onclick="() => OnConfirmationChange(true)">Close</button>
+        </div>
+    </div>
+    
+    
+}
+
+@code {
+    protected bool ShowConfirmation { set; get; }
+
+    [Parameter]
+    public string ConfirmationTitle { set; get; } = "Confirm Delete";
+
+    [Parameter]
+    public string ConfirmationMessage { set; get; } = "Are you sure you want to delete";
+
+    [Parameter]
+    public EventCallback<bool> ConfirmationChanged { set; get; }
+
+    public void Show()
+    {
+        ShowConfirmation = true;
+        StateHasChanged(); //re render component
+    }
+
+    protected async Task OnConfirmationChange(bool value)
+    {
+        ShowConfirmation = false;
+        await ConfirmationChanged.InvokeAsync(value);
+    }
+}

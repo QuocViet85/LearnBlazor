@@ -1,0 +1,12 @@
+﻿@using TodoListBlazorWasm.Components
+@using Microsoft.AspNetCore.Components.Authorization
+
+<Error>
+    <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+    </Router>
+</Error>
+

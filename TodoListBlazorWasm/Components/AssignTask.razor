@@ -1,0 +1,96 @@
+﻿@using TodoList.Model
+@using TodoListBlazorWasm.Services
+
+@if (ShowDialog && Assignees != null)
+{
+    <div class="mypopup">
+        <h3>Assign Task to User</h3>
+        <EditForm Model="AssignTaskRequest" OnSubmit="HandleAssignSubmit">
+            <label>Assignee</label>
+            <InputSelect class="form-control" @bind-Value="@AssignTaskRequest.UserId">
+                <option value="">Select an assignee</option>
+                @if (Assignees != null)
+                {
+                    @foreach (var assignnee in Assignees)
+                    {
+                        @if (AssignTaskRequest.UserId == assignnee.Id)
+                        {
+                            <option value="@assignnee.Id" selected>@assignnee.FullName</option>
+                        }
+                        else
+                        {
+                            <option value="@assignnee.Id">@assignnee.FullName</option>
+                        }
+                    }
+                }
+            </InputSelect>
+            <button type="submit" class="btn btn-success">Assign</button>
+            <button @onclick="Hide" class="btn btn-secondary">Close</button>
+        </EditForm>
+    </div>
+}
+
+@code {
+    protected bool ShowDialog { set; get; }
+
+    private AssignTaskRequest AssignTaskRequest { set; get; } = new AssignTaskRequest();
+
+    private List<AssigneeDto> Assignees;
+
+    private Guid TaskId;
+
+    [Inject]
+    private ITaskApiClient TaskApiClient { set; get; }
+
+    [Inject]
+    private IToastService ToastService { set; get; }
+
+    [Inject] 
+    private IUserApiClient UserApiClient { set; get; }
+
+    [Parameter]
+    public EventCallback<bool> CloseEventCallBack { set; get; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Assignees = await UserApiClient.GetAssignees();
+
+        await base.OnInitializedAsync();
+    }
+
+    //Gọi khi có parameter thay đổi
+    protected async override Task OnParametersSetAsync()
+    {
+
+    }
+
+    public async Task Show(Guid taskId)
+    {
+        ShowDialog = true;
+        TaskId = taskId;
+        TaskDto task = await TaskApiClient.GetTaskDetail(taskId.ToString());
+        AssignTaskRequest.UserId = task.AssigneeId;
+        StateHasChanged(); //re render component
+    }
+
+    private void Hide()
+    {
+        ShowDialog = false;
+        StateHasChanged();
+    }
+
+    protected async Task HandleAssignSubmit()
+    {
+        var result = await TaskApiClient.AssignTask(TaskId.ToString(), AssignTaskRequest);
+        if (result)
+        {
+            ShowDialog = false;
+            await CloseEventCallBack.InvokeAsync(true);
+        }
+        else
+        {
+            ToastService.ShowError("Assign task is failed");
+        }
+
+    }
+}

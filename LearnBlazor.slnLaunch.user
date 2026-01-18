@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "TodoList.API\\TodoList.API.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "TodoListBlazorWasm\\TodoListBlazorWasm.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

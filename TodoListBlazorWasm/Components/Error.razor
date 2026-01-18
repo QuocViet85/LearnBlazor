@@ -1,0 +1,22 @@
+﻿@using Microsoft.Extensions.Logging
+@inject ILogger<Error> Logger
+
+<CascadingValue Value="this" IsFixed="true">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    [Parameter]
+    public RenderFragment ChildContent { get; set; }
+
+    [Inject]
+    private IToastService ToastService { set; get; }
+
+    public void LogError(Exception ex)
+    {
+        ToastService.ShowError("Error happen in progress");
+
+        Logger.LogError("ProcessError.LogError: {Type} Message: {Message}",
+            ex.GetType(), ex.Message);
+    }
+}

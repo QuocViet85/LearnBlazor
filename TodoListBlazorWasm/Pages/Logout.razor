@@ -1,0 +1,17 @@
+﻿@page "/logout"
+@using TodoListBlazorWasm.Services
+
+@code {
+    [Inject]
+    private IAuthService _authService { set; get; }
+
+    [Inject]
+    private NavigationManager _navigationManager { set; get; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        await _authService.Logout();
+        _navigationManager.NavigateTo("/");
+        await base.OnInitializedAsync();
+    }
+}

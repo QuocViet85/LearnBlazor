@@ -1,0 +1,76 @@
+﻿@using Enum
+@using TodoList.Model
+@using TodoListBlazorWasm.Services
+
+@if (Assignees == null)
+{
+    <LoadingIndicator></LoadingIndicator>
+}
+else
+{
+    @* component co san*@
+    <EditForm Model="@TaskListSearch" OnSubmit="@SeachForm">
+        <div class="row">
+            <div class="col">
+                <label>Name</label>
+                <InputText class="form-control" @bind-Value="@TaskListSearch.Name"></InputText>
+            </div>
+
+            <div class="col">
+                <label>Assignee</label>
+                <InputSelect class="form-control" @bind-Value="@TaskListSearch.AssigneeId">
+                    <option value="">Select an assignee</option>
+                    @if (Assignees != null)
+                    {
+                        @foreach (var assignnee in Assignees)
+                        {
+                            <option value="@assignnee.Id">@assignnee.FullName</option>
+                        }
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="col">
+                <label>Priority</label>
+                <InputSelect class="form-control" @bind-Value="@TaskListSearch.Priority">
+                    <option value="">Select a priority</option>
+                    @foreach (string item in Enum.GetNames(typeof(Priority)))
+                    {
+                        <option value="@item">@item</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="col pt-4">
+                <button type="submit" class="btn btn-success">Search</button>
+            </div>
+            <div class="col pt-4">
+                <a href="/TaskCreate" class="btn btn-primary">Create</a>
+            </div>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private TaskListSearch TaskListSearch = new TaskListSearch();
+
+    [Inject] private IUserApiClient UserApiClient { set; get; }
+    [Inject] private IToastService ToaskService { set; get; }
+
+    private List<AssigneeDto> Assignees;
+
+    [Parameter]
+    public EventCallback<TaskListSearch> OnSearch { set; get; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Assignees = await UserApiClient.GetAssignees();
+        await base.OnInitializedAsync();
+    }
+
+    private async Task SeachForm(EditContext context)
+    {
+        ToaskService.ShowInfo("Search completed");
+        await OnSearch.InvokeAsync(TaskListSearch);
+    }
+}

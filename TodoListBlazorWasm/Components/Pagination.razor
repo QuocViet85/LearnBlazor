@@ -1,0 +1,57 @@
+﻿@using TodoList.Model.SeedWork
+@using TodoListBlazorWasm.Features
+<h3>Pagination</h3>
+
+<nav aria-label="Page navigation example">
+    <ul class="pagination">
+        @foreach (var link in _links)
+        {
+            <li @onclick="() => OnSelectedPage(link)" class="page-item @(link.PageNumber == MetaData.CurrentPage ? "active" : null)" style="cursor: pointer;">
+                <span class="page-link" href="#">@link.Text</span>
+            </li>
+        }
+    </ul>
+</nav>
+
+@code {
+    [Parameter]
+    public MetaData MetaData { set; get; }
+
+    [Parameter]
+    public int Spread { set; get; } // số ô chọn trang trải ra
+
+    [Parameter]
+    public EventCallback<int> SelectedPage { set; get; }
+
+    private List<PagingLink> _links { set; get; }
+
+    protected override Task OnParametersSetAsync()
+    {
+        CreatePaginationLinks();
+        return base.OnParametersSetAsync();
+    }
+
+    private void CreatePaginationLinks()
+    {
+        _links = new List<PagingLink>();
+        _links.Add(new PagingLink(MetaData.CurrentPage - 1, MetaData.HasPrevious, "Previous"));
+
+        for (int i = 1; i <= MetaData.TotalPages; i ++)
+        {
+            if (i >= MetaData.CurrentPage - Spread && i <= MetaData.CurrentPage + Spread)
+            {
+                _links.Add(new PagingLink(i, true, i.ToString()) {Active = MetaData.CurrentPage == i});
+            }
+        }
+
+        _links.Add(new PagingLink(MetaData.CurrentPage + 1, MetaData.HasNext, "Next"));
+    }
+
+    private async Task OnSelectedPage(PagingLink link)
+    {
+        if (link.PageNumber == MetaData.CurrentPage || !link.Enabled) return;
+
+        MetaData.CurrentPage = link.PageNumber;
+        await SelectedPage.InvokeAsync(link.PageNumber);
+    }
+}

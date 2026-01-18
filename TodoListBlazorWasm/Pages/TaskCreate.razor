@@ -1,0 +1,56 @@
+﻿@page "/TaskCreate"
+@using Enum
+@using TodoList.Model
+@using TodoListBlazorWasm.Services
+@inject IToastService toastService
+
+<h3>TaskCreate</h3>
+
+<EditForm Model="Task" OnValidSubmit="SubmitTask">
+    <DataAnnotationsValidator /> @*Component có tác dụng bôi đỏ viền input validate lỗi*@
+    <ValidationSummary /> @*Component có tác dụng hiển thị thông báo lỗi*@
+    <div class="form-group">
+        <label for="Name">Name</label>
+        <InputText class="form-control" @bind-Value="Task.Name"></InputText>
+        <ValidationMessage For="() => Task.Name"/> @*Component có tác dụng hiển thị lỗi của input chỉ định*@
+        <small id="nameHelp" class="form-text text-muted">Please enter the Task name here</small>
+    </div>
+    <div class="form-group">
+        <label for="Priority">Priority</label>
+        <InputSelect class="form-control" @bind-Value="Task.Priority">
+            @foreach (string item in Enum.GetNames(typeof(Priority)))
+            {
+                <option value="@item">@item</option>
+            }
+        </InputSelect>
+        <ValidationMessage For="() => Task.Priority" />
+        <small id="nameHelp" class="form-text text-muted">Please choose the Task Priority here</small>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Create</button>
+</EditForm>
+
+
+@code {
+    private TaskCreateRequest Task = new TaskCreateRequest();
+
+    [Inject]
+    private ITaskApiClient TaskApiClient { set; get; }
+
+    [Inject]
+    private NavigationManager NavigationManager { set; get; }
+
+    private async Task SubmitTask()
+    {
+        bool result = await TaskApiClient.CreateTask(Task);
+        if (result)
+        {
+            toastService.ShowSuccess($"{Task.Name} has been created successfully");
+            NavigationManager.NavigateTo("/TaskList");
+        }
+        else
+        {
+            toastService.ShowError($"An error occurred in progress. Please contact to adminstrator");
+        }
+    }
+}

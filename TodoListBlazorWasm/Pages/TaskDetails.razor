@@ -1,0 +1,54 @@
+﻿@page "/taskDetails/{TaskId}"
+@using TodoList.Model
+@using TodoListBlazorWasm.Components
+@using TodoListBlazorWasm.Services
+
+@if (TaskDetail == null)
+{
+    <LoadingIndicator></LoadingIndicator>
+} 
+else
+{
+    <h3>Task: @TaskDetail.Name</h3>
+    <table class="table">
+        <tbody>
+            <tr>
+                <td>Name</td>
+                <td>@TaskDetail.Name</td>
+            </tr>
+            <tr>
+                <td>Assignee</td>
+                <td>@TaskDetail.AssigneeName</td>
+            </tr>
+            <tr>
+                <td>Created date</td>
+                <td>@TaskDetail.CreatedDate</td>
+            </tr>
+            <tr>
+                <td>Priority</td>
+                <td><PriorityLabel Priority="TaskDetail.Priority"></PriorityLabel></td>
+            </tr>
+            <tr>
+                <td>Status</td>
+                <td><StatusLabel Status="TaskDetail.Status"></StatusLabel></td>
+            </tr>
+        </tbody>
+        
+    </table>
+}
+
+
+@code {
+    [Parameter]
+    public string TaskId { set; get; }
+
+    [Inject] 
+    private ITaskApiClient _taskApiClient { set; get; }
+
+    private TaskDto TaskDetail { set; get; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        TaskDetail = await _taskApiClient.GetTaskDetail(TaskId);
+    }
+}

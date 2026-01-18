@@ -1,0 +1,34 @@
+﻿@using Enum
+@switch (Status)
+{
+    case Status.Open:
+        <span class="badge text-bg-success">@nameof(Status.Open)</span>
+        break;
+
+    case Status.InProgress:
+        <span class="badge text-bg-warning">@nameof(Status.InProgress)</span>
+        break;
+
+    case Status.Resolve:
+        <span class="badge text-bg-secondary">@nameof(Status.Resolve)</span>
+        break;
+
+    case Status.Done:
+        <span class="badge text-bg-dark">@nameof(Status.Done)</span>
+        break;
+
+    case Status.Canceled:
+        <span class="badge text-bg-light">@nameof(Status.Canceled)</span>
+        break;
+
+    case Status.Closed:
+        <span class="badge text-bg-danger">@nameof(Status.Resolve)</span>
+        break;
+}
+
+
+
+@code {
+    [Parameter]
+    public Status Status { set; get; }
+}
